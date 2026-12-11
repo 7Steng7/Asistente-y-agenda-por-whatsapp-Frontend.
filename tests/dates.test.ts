@@ -1,0 +1,22 @@
+import { expect, it } from 'vitest'
+import { formatDay, formatListTime, formatTime } from '@/shared/lib/dates'
+
+const BOGOTA = 'America/Bogota'
+// 22:00 on 9 December in Bogotá, already the 10th in UTC.
+const now = new Date('2026-12-10T03:00:00Z')
+
+it('shows times in the time zone of the business', () => {
+  expect(formatTime('2026-12-10T02:05:00Z', BOGOTA)).toBe('21:05')
+  expect(formatTime('2026-12-10T05:05:00Z', BOGOTA)).toBe('00:05')
+})
+
+it('decides the day with the time zone of the business, not UTC', () => {
+  expect(formatDay('2026-12-09T13:00:00Z', BOGOTA, now)).toBe('Hoy')
+  expect(formatDay('2026-12-09T04:59:00Z', BOGOTA, now)).toBe('Ayer')
+  expect(formatDay('2026-12-07T15:00:00Z', BOGOTA, now)).toMatch(/7.*dic.*2026/)
+})
+
+it('shows the time only for today in lists', () => {
+  expect(formatListTime('2026-12-09T15:42:00Z', BOGOTA, now)).toBe('10:42')
+  expect(formatListTime('2026-12-08T15:42:00Z', BOGOTA, now)).toBe('Ayer')
+})
