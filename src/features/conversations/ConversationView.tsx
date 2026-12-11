@@ -1,0 +1,97 @@
+import { Link } from 'react-router'
+import { useSession } from '@/features/auth/authContext'
+import { formatDate } from '@/shared/lib/dates'
+import { Badge } from '@/shared/ui/Badge'
+import { Button } from '@/shared/ui/Button'
+import { ErrorNotice } from '@/shared/ui/ErrorNotice'
+import type { Conversation } from './api'
+import { Composer } from './Composer'
+import { CustomerProfile } from './CustomerProfile'
+import { MessageHistory } from './MessageHistory'
+import { useConversation, useRelease, useTakeOver } from './queries'
+
+function readOnlyReason({ status, assigned_to }: Conversation) {
+  if (status === 'closed') return 'Esta conversación está cerrada.'
+  const who =
+    status === 'bot'
+      ? 'El asistente está respondiendo.'
+      : assigned_to
+        ? `${assigned_to.name} está atendiendo.`
+        : 'El cliente espera a una persona.'
+  return `${who} Toma la conversación para escribir.`
+}
+
+export function ConversationView({ conversationId }: { conversationId: string }) {
+  const { user, tenant } = useSession()
+  const conversation = useConversation(conversationId)
+  const takeOver = useTakeOver(conversationId)
+  const release = useRelease(conversationId)
+
+  const backLink = (
+    <Link to="/conversaciones" className="inline-block text-sm text-accent-text lg:hidden">
+      ← Conversaciones
+    </Link>
+  )
+
+  if (!conversation.data) {
+    return (
+      <div className="flex-1 space-y-4 p-6">
+        {backLink}
+        {conversation.isError ? (
+          <ErrorNotice error={conversation.error} onRetry={() => void conversation.refetch()} />
+        ) : (
+          <p className="text-sm text-muted">Cargando…</p>
+        )}
+      </div>
+    )
+  }
+
+  const { contact, status, assigned_to, profile } = conversation.data
+  const isMine = status === 'human' && assigned_to?.id === user.id
+  const action = isMine ? release : takeOver
+
+  return (
+    <>
+      <section aria-label="Conversación" className="flex min-w-0 flex-1 flex-col">
+        <header className="space-y-2 border-b border-line bg-surface px-4 py-3 lg:px-6">
+          {backLink}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="min-w-0">
+              <h2 className="truncate text-lg font-semibold">{contact.name ?? contact.phone}</h2>
+              <p className="text-xs text-muted">
+                {contact.name && `${contact.phone} · `}
+                Cliente desde {formatDate(profile.customer_since, tenant.timezone)}
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              {status === 'human' && (
+                <Badge tone="warn">
+                  {assigned_to
+                    ? `Atendiendo: ${isMine ? 'tú' : assigned_to.name}`
+                    : 'Requiere persona'}
+                </Badge>
+              )}
+              {status !== 'closed' && (
+                <Button disabled={action.isPending} onClick={() => action.mutate()}>
+                  {isMine ? 'Devolver al asistente' : 'Tomar conversación'}
+                </Button>
+              )}
+            </div>
+          </div>
+          {action.isError && <ErrorNotice error={action.error} />}
+        </header>
+
+        <MessageHistory conversationId={conversationId} />
+
+        <footer className="border-t border-line bg-surface px-4 py-3.5 lg:px-6">
+          {isMine ? (
+            <Composer conversationId={conversationId} />
+          ) : (
+            <p className="text-sm text-muted">{readOnlyReason(conversation.data)}</p>
+          )}
+        </footer>
+      </section>
+      <CustomerProfile profile={profile} />
+    </>
+  )
+}
