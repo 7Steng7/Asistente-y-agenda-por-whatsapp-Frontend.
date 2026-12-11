@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const baseURL = 'http://localhost:5183'
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: Boolean(process.env.CI),
+  use: { baseURL, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', use: devices['Pixel 7'] },
+  ],
+  webServer: {
+    command: 'npm run dev -- --port 5183 --strictPort',
+    url: baseURL,
+    env: { VITE_API_MOCKS: 'true' },
+    reuseExistingServer: false,
+  },
+})
