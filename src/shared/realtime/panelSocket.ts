@@ -2,7 +2,7 @@ import { getAccessToken, renewAccessToken } from '@/shared/api/client'
 
 /**
  * Events only say what changed. The data is read again through the REST API,
- * which applies the tenant filter and the permissions.
+ * which applies the company filter and the permissions.
  */
 export type PanelEvent =
   | { type: 'message.created'; conversation_id: string }

@@ -7,7 +7,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 const headingClass = 'mb-1.5 text-xs tracking-wide text-muted uppercase'
 
 export function CustomerProfile({ profile }: { profile: ConversationDetail['profile'] }) {
-  const { timezone } = useSession().tenant
+  const { timezone } = useSession().company
   const next = profile.next_appointment
 
   return (

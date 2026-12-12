@@ -22,7 +22,7 @@ function readOnlyReason({ status, assigned_to }: Conversation) {
 }
 
 export function ConversationView({ conversationId }: { conversationId: string }) {
-  const { user, tenant } = useSession()
+  const { user, company } = useSession()
   const conversation = useConversation(conversationId)
   const takeOver = useTakeOver(conversationId)
   const release = useRelease(conversationId)
@@ -60,7 +60,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <h2 className="truncate text-lg font-semibold">{contact.name ?? contact.phone}</h2>
               <p className="text-xs text-muted">
                 {contact.name && `${contact.phone} · `}
-                Cliente desde {formatDate(profile.customer_since, tenant.timezone)}
+                Cliente desde {formatDate(profile.customer_since, company.timezone)}
               </p>
             </div>
             <div className="flex items-center gap-2.5">

@@ -32,7 +32,7 @@ function useDebounced(value: string, delayMs = 300) {
 }
 
 export function ConversationList() {
-  const { tenant } = useSession()
+  const { company } = useSession()
   const [status, setStatus] = useState<ConversationStatus>()
   const [search, setSearch] = useState('')
   const q = useDebounced(search.trim())
@@ -115,7 +115,7 @@ export function ConversationList() {
                     dateTime={conversation.last_message.created_at}
                     className="shrink-0 text-xs text-muted"
                   >
-                    {formatListTime(conversation.last_message.created_at, tenant.timezone)}
+                    {formatListTime(conversation.last_message.created_at, company.timezone)}
                   </time>
                 </span>
                 <span className="my-1 line-clamp-2 text-[13px] leading-snug text-soft">

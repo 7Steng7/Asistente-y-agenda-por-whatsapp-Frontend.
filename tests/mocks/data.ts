@@ -3,7 +3,7 @@ import type { ConversationDetail, Message } from '@/features/conversations/api'
 
 // Fictional business and people, the same as in docs/mockups.
 
-export const tenant: Session['tenant'] = {
+export const company: Session['company'] = {
   id: 't1',
   name: 'Clínica Dental Ejemplo',
   timezone: 'America/Bogota',

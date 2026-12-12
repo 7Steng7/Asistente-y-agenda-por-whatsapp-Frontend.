@@ -39,7 +39,7 @@ function usePanelSocket(): SocketStatus {
 }
 
 export function PanelLayout() {
-  const { user, tenant } = useSession()
+  const { user, company } = useSession()
   const { logout } = useAuth()
   const socketStatus = usePanelSocket()
   const counts = useConversationCounts()
@@ -51,11 +51,11 @@ export function PanelLayout() {
       <aside className="flex shrink-0 flex-col gap-3 bg-sidebar px-3.5 pt-3 pb-2 lg:w-[220px] lg:gap-4 lg:py-6">
         <div className="flex items-center justify-between gap-4 px-2">
           <Logo />
-          <span className="truncate text-sm text-muted lg:hidden">{tenant.name}</span>
+          <span className="truncate text-sm text-muted lg:hidden">{company.name}</span>
         </div>
         <div className="hidden rounded-lg border border-line px-3 py-2.5 lg:block">
           <p className="text-xs tracking-wide text-muted uppercase">Negocio</p>
-          <p className="text-sm font-semibold">{tenant.name}</p>
+          <p className="text-sm font-semibold">{company.name}</p>
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto p-0.5 lg:flex-col">
           {items.map(({ to, label }) => (

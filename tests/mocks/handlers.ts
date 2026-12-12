@@ -2,7 +2,7 @@ import { http, HttpResponse, ws } from 'msw'
 import type { Session } from '@/features/auth/api'
 import type { Conversation } from '@/features/conversations/api'
 import type { PanelEvent } from '@/shared/realtime/panelSocket'
-import { createConversations, message, tenant, users, type MockConversation } from './data'
+import { createConversations, message, company, users, type MockConversation } from './data'
 
 // Stands in for the refresh token cookie, so that a page reload keeps the session.
 const SESSION_KEY = 'mock-session-user'
@@ -39,7 +39,7 @@ const find = (id: unknown) => conversations.find((item) => item.id === id)
 const sessionFor = (user: Session['user']): Session => ({
   access_token: `token-${user.id}`,
   user,
-  tenant,
+  company,
 })
 
 const currentUser = (request: Request) =>

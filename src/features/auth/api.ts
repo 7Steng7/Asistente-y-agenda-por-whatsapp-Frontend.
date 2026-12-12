@@ -5,7 +5,7 @@ export type Role = 'owner' | 'reception'
 export interface Session {
   access_token: string
   user: { id: string; name: string; email: string; role: Role }
-  tenant: { id: string; name: string; timezone: string }
+  company: { id: string; name: string; timezone: string }
 }
 
 export const login = (email: string, password: string) =>

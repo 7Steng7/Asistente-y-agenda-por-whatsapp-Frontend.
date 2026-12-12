@@ -6,7 +6,7 @@ import { MessageBubble } from './MessageBubble'
 import { useMessages } from './queries'
 
 export function MessageHistory({ conversationId }: { conversationId: string }) {
-  const { timezone } = useSession().tenant
+  const { timezone } = useSession().company
   const messages = useMessages(conversationId)
   const items = messages.data?.pages.flatMap((page) => page.items).reverse() ?? []
 
