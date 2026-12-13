@@ -13,7 +13,7 @@ test('a person logs in, takes over a conversation and replies', async ({ page })
   await page.getByRole('button', { name: 'Enviar' }).click()
   await expect(page.getByRole('log').getByText('Hola, cuéntame qué pasó.')).toBeInViewport()
 
-  // A reload restores the session from the refresh token.
+  // A reload restores the session from the cookie.
   await page.reload()
   await expect(page.getByRole('navigation')).toBeVisible()
 })

@@ -64,5 +64,5 @@ it('shows customer messages in real time, as plain text', async () => {
 
 it('explains that a conversation does not exist', async () => {
   renderApp('/conversaciones/nope', { userId: 'u1' })
-  expect(await screen.findByRole('alert')).toHaveTextContent('No encontramos')
+  expect(await screen.findByRole('alert')).toHaveTextContent('La conversación no existe.')
 })

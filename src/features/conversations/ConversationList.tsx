@@ -20,6 +20,8 @@ const SOCKET_LABELS = {
   connecting: { text: 'Conectando…', className: 'text-muted' },
   live: { text: 'En vivo', className: 'text-accent-text' },
   offline: { text: 'Reconectando…', className: 'text-warn-text' },
+  // The server refused this panel's address: a setup problem, not a network one.
+  refused: { text: 'Sin tiempo real: recarga la página', className: 'text-danger-text' },
 }
 
 function useDebounced(value: string, delayMs = 300) {

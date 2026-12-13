@@ -26,6 +26,7 @@ function usePanelSocket(): SocketStatus {
         onStatus: setStatus,
         onReady: () => void queryClient.invalidateQueries({ queryKey: conversationKeys.all }),
         onEvent: (event) => {
+          if (!('conversation_id' in event)) return
           void queryClient.invalidateQueries({ queryKey: conversationKeys.lists })
           void queryClient.invalidateQueries({ queryKey: conversationKeys.counts })
           void queryClient.invalidateQueries({

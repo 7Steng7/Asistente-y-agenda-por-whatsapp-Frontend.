@@ -4,7 +4,7 @@ import type { Conversation } from '@/features/conversations/api'
 import type { PanelEvent } from '@/shared/realtime/panelSocket'
 import { createConversations, message, company, users, type MockConversation } from './data'
 
-// Stands in for the refresh token cookie, so that a page reload keeps the session.
+// Stands in for the HttpOnly session cookie, so that a page reload keeps the session.
 const SESSION_KEY = 'mock-session-user'
 const API = '*/api/v1'
 
@@ -31,19 +31,27 @@ export function receiveCustomerMessage(conversationId: string, content: string) 
   broadcast({ type: 'message.created', conversation_id: conversationId })
 }
 
-const problem = (status: number, title: string) =>
-  HttpResponse.json({ type: 'about:blank', title, status }, { status })
+const TITLES: Record<number, string> = {
+  400: 'Bad Request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  409: 'Conflict',
+  422: 'Unprocessable Content',
+}
+
+/** Same shape as the API: the HTTP phrase as title and, for domain errors, a Spanish detail. */
+export const problem = (status: number, detail?: string, extra: Record<string, unknown> = {}) =>
+  HttpResponse.json(
+    { type: 'about:blank', title: TITLES[status] ?? 'Error', status, detail, ...extra },
+    { status, headers: { 'Content-Type': 'application/problem+json' } },
+  )
 
 const find = (id: unknown) => conversations.find((item) => item.id === id)
 
-const sessionFor = (user: Session['user']): Session => ({
-  access_token: `token-${user.id}`,
-  user,
-  company,
-})
+const sessionFor = (user: Session['user']): Session => ({ user, company })
 
-const currentUser = (request: Request) =>
-  users.find((user) => request.headers.get('Authorization') === `Bearer token-${user.id}`)
+const sessionUser = () => users.find((user) => user.id === sessionStorage.getItem(SESSION_KEY))
 
 function toConversation(item: MockConversation): Conversation {
   const last = item.messages.filter(({ author }) => author !== 'system').at(-1)!
@@ -61,14 +69,14 @@ export const handlers = [
   http.post(`${API}/auth/login`, async ({ request }) => {
     const { email } = (await request.json()) as { email: string }
     const user = users.find((item) => item.email === email)
-    if (!user) return problem(401, 'Invalid credentials')
+    if (!user) return problem(401)
     startMockSession(user.id)
     return HttpResponse.json(sessionFor(user))
   }),
 
-  http.post(`${API}/auth/refresh`, () => {
-    const user = users.find((item) => item.id === sessionStorage.getItem(SESSION_KEY))
-    return user ? HttpResponse.json(sessionFor(user)) : problem(401, 'No session')
+  http.get(`${API}/auth/session`, () => {
+    const user = sessionUser()
+    return user ? HttpResponse.json(sessionFor(user)) : problem(401)
   }),
 
   http.post(`${API}/auth/logout`, () => {
@@ -77,8 +85,8 @@ export const handlers = [
   }),
 
   // Falls through to the handlers below when the request is authenticated.
-  http.all(`${API}/*`, ({ request }) => {
-    if (!currentUser(request)) return problem(401, 'Invalid access token')
+  http.all(`${API}/*`, () => {
+    if (!sessionUser()) return problem(401)
   }),
 
   http.get(`${API}/conversations`, ({ request }) => {
@@ -99,13 +107,13 @@ export const handlers = [
 
   http.get(`${API}/conversations/:id`, ({ params }) => {
     const item = find(params.id)
-    if (!item) return problem(404, 'Conversation not found')
+    if (!item) return problem(404, 'La conversación no existe.')
     return HttpResponse.json({ ...toConversation(item), profile: item.profile })
   }),
 
   http.get(`${API}/conversations/:id/messages`, ({ params, request }) => {
     const item = find(params.id)
-    if (!item) return problem(404, 'Conversation not found')
+    if (!item) return problem(404, 'La conversación no existe.')
     const start = Number(new URL(request.url).searchParams.get('cursor') ?? 0)
     const end = start + 20
     const newestFirst = item.messages.toReversed()
@@ -117,9 +125,9 @@ export const handlers = [
 
   http.post(`${API}/conversations/:id/messages`, async ({ params, request }) => {
     const item = find(params.id)
-    const user = currentUser(request)!
-    if (!item) return problem(404, 'Conversation not found')
-    if (item.assigned_to?.id !== user.id) return problem(409, 'Conversation not taken by you')
+    const user = sessionUser()!
+    if (!item) return problem(404, 'La conversación no existe.')
+    if (item.assigned_to?.id !== user.id) return problem(409, 'Toma la conversación para poder escribir.')
     const { content } = (await request.json()) as { content: string }
     const created = message('human', content, 0, { author_name: user.name, delivery_status: 'sent' })
     item.messages.push(created)
@@ -127,10 +135,10 @@ export const handlers = [
     return HttpResponse.json(created, { status: 201 })
   }),
 
-  http.post(`${API}/conversations/:id/takeover`, ({ params, request }) => {
+  http.post(`${API}/conversations/:id/takeover`, ({ params }) => {
     const item = find(params.id)
-    const user = currentUser(request)!
-    if (!item) return problem(404, 'Conversation not found')
+    const user = sessionUser()!
+    if (!item) return problem(404, 'La conversación no existe.')
     item.status = 'human'
     item.assigned_to = { id: user.id, name: user.name }
     item.messages.push(message('system', `Conversación tomada por ${user.name}`))
@@ -140,7 +148,7 @@ export const handlers = [
 
   http.post(`${API}/conversations/:id/release`, ({ params }) => {
     const item = find(params.id)
-    if (!item) return problem(404, 'Conversation not found')
+    if (!item) return problem(404, 'La conversación no existe.')
     item.status = 'bot'
     item.assigned_to = null
     item.messages.push(message('system', 'Conversación devuelta al asistente'))
@@ -149,11 +157,7 @@ export const handlers = [
   }),
 
   panel.addEventListener('connection', ({ client }) => {
-    client.addEventListener('message', ({ data }) => {
-      const { type, access_token } = JSON.parse(String(data))
-      const valid = type === 'auth' && users.some((user) => access_token === `token-${user.id}`)
-      if (valid) client.send(JSON.stringify({ type: 'ready' }))
-      else client.close(4401)
-    })
+    if (sessionUser()) client.send(JSON.stringify({ type: 'ready' }))
+    else client.close(4401)
   }),
 ]

@@ -1,4 +1,4 @@
-import { getAccessToken, renewAccessToken } from '@/shared/api/client'
+import { endExpiredSession } from '@/shared/api/client'
 
 /**
  * Events only say what changed. The data is read again through the REST API,
@@ -6,9 +6,14 @@ import { getAccessToken, renewAccessToken } from '@/shared/api/client'
  */
 export type PanelEvent =
   | { type: 'message.created'; conversation_id: string }
+  | { type: 'message.updated'; conversation_id: string }
   | { type: 'conversation.updated'; conversation_id: string }
+  | { type: 'appointment.updated'; appointment_id: string }
+  | { type: 'usage.warning'; month: string }
+  | { type: 'usage.limit_reached'; month: string }
 
-export type SocketStatus = 'connecting' | 'live' | 'offline'
+/** `refused`: the server rejected the panel's address, so retrying would not help. */
+export type SocketStatus = 'connecting' | 'live' | 'offline' | 'refused'
 
 interface PanelSocketOptions {
   onStatus: (status: SocketStatus) => void
@@ -18,6 +23,7 @@ interface PanelSocketOptions {
 }
 
 const UNAUTHORIZED = 4401
+const FORBIDDEN_ORIGIN = 4403
 const MAX_DELAY_MS = 30_000
 
 function socketUrl() {
@@ -25,7 +31,10 @@ function socketUrl() {
   return `${window.location.origin.replace(/^http/, 'ws')}/api/v1/ws/panel`
 }
 
-/** Opens the panel channel and keeps it open. Returns a function that closes it. */
+/**
+ * Opens the panel channel and keeps it open. The browser sends the session cookie
+ * with the handshake (ADR 0015). Returns a function that closes it.
+ */
 export function connectPanelSocket({ onStatus, onReady, onEvent }: PanelSocketOptions) {
   let socket: WebSocket | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -44,11 +53,6 @@ export function connectPanelSocket({ onStatus, onReady, onEvent }: PanelSocketOp
     const current = new WebSocket(socketUrl())
     socket = current
 
-    // The token goes in the first message: in the URL it would end up in server logs.
-    current.addEventListener('open', () => {
-      current.send(JSON.stringify({ type: 'auth', access_token: getAccessToken() }))
-    })
-
     current.addEventListener('message', ({ data }) => {
       if (stopped) return
       const event = JSON.parse(String(data)) as PanelEvent | { type: 'ready' }
@@ -61,12 +65,19 @@ export function connectPanelSocket({ onStatus, onReady, onEvent }: PanelSocketOp
       }
     })
 
-    current.addEventListener('close', async ({ code }) => {
+    current.addEventListener('close', ({ code }) => {
       if (stopped) return
-      onStatus('offline')
-      // A failed renewal either ends the session (which stops this socket) or is retried.
-      if (code === UNAUTHORIZED) await renewAccessToken().catch(() => {})
-      if (!stopped) scheduleReconnect()
+      if (code === UNAUTHORIZED) {
+        // The session expired or was revoked: logging in again is the only way back.
+        stopped = true
+        onStatus('offline')
+        endExpiredSession()
+      } else if (code === FORBIDDEN_ORIGIN) {
+        stopped = true
+        onStatus('refused')
+      } else {
+        scheduleReconnect()
+      }
     })
   }
 

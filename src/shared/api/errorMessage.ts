@@ -1,9 +1,22 @@
 import { ApiError } from './client'
 
-/** Text for the user. The server's own wording is never shown. */
+/**
+ * Statuses whose `detail` the API writes for people, in Spanish: domain rules such as
+ * "Ese horario ya no está disponible." The rest get a fixed text from here.
+ */
+const DETAIL_STATUSES = new Set([400, 404, 409, 422])
+
+/** Text for the user. */
 export function errorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return 'No hay conexión con el servidor. Inténtalo de nuevo.'
+  // Field errors come from validation and are shown next to each field, not here.
+  if (error.status === 422 && error.errors.length > 0) {
+    return 'Hay datos que no son válidos. Revisa los campos marcados.'
+  }
+  if (error.detail && DETAIL_STATUSES.has(error.status)) return error.detail
   switch (error.status) {
+    case 401:
+      return 'Tu sesión terminó. Vuelve a iniciar sesión.'
     case 403:
       return 'No tienes permiso para hacer esto.'
     case 404:
@@ -17,4 +30,15 @@ export function errorMessage(error: unknown): string {
     default:
       return 'Algo salió mal. Inténtalo de nuevo.'
   }
+}
+
+/**
+ * Validation errors by field, keyed by the path without the `body.` prefix, for example
+ * `services.0.name`. Lets a form mark the exact field the API rejected.
+ */
+export function fieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError) || error.status !== 422) return {}
+  return Object.fromEntries(
+    error.errors.map(({ field }) => [field.replace(/^body\./, ''), 'Este valor no es válido.']),
+  )
 }

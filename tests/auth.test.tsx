@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
+import { problem } from './mocks/handlers'
 import { renderApp } from './renderApp'
 import { server } from './setup'
 
@@ -50,8 +51,16 @@ it('does not pretend to log out when the server did not confirm it', async () =>
 })
 
 it('offers to retry when the server is down at startup', async () => {
-  server.use(http.post('*/api/v1/auth/refresh', () => HttpResponse.error(), { once: true }))
+  server.use(http.get('*/api/v1/auth/session', () => HttpResponse.error(), { once: true }))
   const { user } = renderApp('/citas', { userId: 'u1' })
   await user.click(await screen.findByRole('button', { name: 'Reintentar' }))
   expect(await screen.findByRole('heading', { name: 'Citas' })).toBeVisible()
+})
+
+it('returns to login when the session expires while working', async () => {
+  const { user } = renderApp('/conversaciones', { userId: 'u1' })
+  await screen.findByText('Andrea Gómez')
+  server.use(http.get('*/api/v1/conversations/*', () => problem(401)))
+  await user.click(screen.getByText('Andrea Gómez'))
+  expect(await screen.findByRole('heading', { name: 'Inicia sesión' })).toBeVisible()
 })

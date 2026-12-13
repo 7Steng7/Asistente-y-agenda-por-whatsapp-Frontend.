@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ApiError, setAccessToken, setSessionExpiredHandler } from '@/shared/api/client'
+import { ApiError, setSessionExpiredHandler } from '@/shared/api/client'
 import * as api from './api'
 import { AuthContext, type AuthState } from './authContext'
 
@@ -9,7 +9,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' })
 
   const endSession = useCallback(() => {
-    setAccessToken(null)
     // The next person to log in on this browser must not see cached data.
     queryClient.clear()
     setState({ status: 'anonymous' })
@@ -41,7 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       login: async (email: string, password: string) => {
         const session = await api.login(email, password)
-        setAccessToken(session.access_token)
         setState({ status: 'authenticated', session })
       },
       logout: async () => {
