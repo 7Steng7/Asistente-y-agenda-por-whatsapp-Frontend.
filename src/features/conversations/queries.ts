@@ -64,3 +64,6 @@ export const useTakeOver = (id: string) =>
 
 export const useRelease = (id: string) =>
   useConversationMutation<void>(() => api.releaseConversation(id))
+
+export const useClose = (id: string) =>
+  useConversationMutation<void>(() => api.closeConversation(id))

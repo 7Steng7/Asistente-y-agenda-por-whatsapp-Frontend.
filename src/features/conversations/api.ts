@@ -34,7 +34,8 @@ export interface Message {
   source: string | null
   /** The assistant found no answer in the knowledge base. */
   unanswered: boolean
-  delivery_status: 'sent' | 'delivered' | 'read' | 'failed' | null
+  /** `pending` until the worker hands the message to WhatsApp. */
+  delivery_status: 'pending' | 'sent' | 'delivered' | 'read' | 'failed' | null
 }
 
 export interface ConversationFilters {
@@ -68,3 +69,6 @@ export const takeOverConversation = (id: string) =>
 
 export const releaseConversation = (id: string) =>
   request<void>(`${path(id)}/release`, { method: 'POST' })
+
+export const closeConversation = (id: string) =>
+  request<void>(`${path(id)}/close`, { method: 'POST' })

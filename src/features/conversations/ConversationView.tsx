@@ -8,10 +8,12 @@ import type { Conversation } from './api'
 import { Composer } from './Composer'
 import { CustomerProfile } from './CustomerProfile'
 import { MessageHistory } from './MessageHistory'
-import { useConversation, useRelease, useTakeOver } from './queries'
+import { useClose, useConversation, useRelease, useTakeOver } from './queries'
 
 function readOnlyReason({ status, assigned_to }: Conversation) {
-  if (status === 'closed') return 'Esta conversación está cerrada.'
+  if (status === 'closed') {
+    return 'Esta conversación está cerrada. Si el cliente vuelve a escribir, empieza una nueva.'
+  }
   const who =
     status === 'bot'
       ? 'El asistente está respondiendo.'
@@ -26,6 +28,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const conversation = useConversation(conversationId)
   const takeOver = useTakeOver(conversationId)
   const release = useRelease(conversationId)
+  const close = useClose(conversationId)
 
   const backLink = (
     <Link to="/conversaciones" className="inline-block text-sm text-accent-text lg:hidden">
@@ -71,14 +74,28 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     : 'Requiere persona'}
                 </Badge>
               )}
-              {status !== 'closed' && (
-                <Button disabled={action.isPending} onClick={() => action.mutate()}>
-                  {isMine ? 'Devolver al asistente' : 'Tomar conversación'}
-                </Button>
+              {status === 'closed' ? (
+                <Badge tone="neutral">Cerrada</Badge>
+              ) : (
+                <>
+                  <Button
+                    variant="subtle"
+                    disabled={close.isPending}
+                    onClick={() => {
+                      if (window.confirm('¿Cerrar esta conversación?')) close.mutate()
+                    }}
+                  >
+                    Cerrar
+                  </Button>
+                  <Button disabled={action.isPending} onClick={() => action.mutate()}>
+                    {isMine ? 'Devolver al asistente' : 'Tomar conversación'}
+                  </Button>
+                </>
               )}
             </div>
           </div>
           {action.isError && <ErrorNotice error={action.error} />}
+          {close.isError && <ErrorNotice error={close.error} />}
         </header>
 
         <MessageHistory conversationId={conversationId} />

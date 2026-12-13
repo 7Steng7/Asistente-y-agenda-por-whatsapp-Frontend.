@@ -129,9 +129,17 @@ export const handlers = [
     if (!item) return problem(404, 'La conversación no existe.')
     if (item.assigned_to?.id !== user.id) return problem(409, 'Toma la conversación para poder escribir.')
     const { content } = (await request.json()) as { content: string }
-    const created = message('human', content, 0, { author_name: user.name, delivery_status: 'sent' })
+    const created = message('human', content, 0, {
+      author_name: user.name,
+      delivery_status: 'pending',
+    })
     item.messages.push(created)
     broadcast({ type: 'message.created', conversation_id: item.id })
+    // As the worker would: hands it to WhatsApp and reports the new status.
+    setTimeout(() => {
+      created.delivery_status = 'sent'
+      broadcast({ type: 'message.updated', conversation_id: item.id })
+    }, 300)
     return HttpResponse.json(created, { status: 201 })
   }),
 
@@ -139,6 +147,7 @@ export const handlers = [
     const item = find(params.id)
     const user = sessionUser()!
     if (!item) return problem(404, 'La conversación no existe.')
+    if (item.status === 'closed') return problem(409, 'La conversación está cerrada.')
     item.status = 'human'
     item.assigned_to = { id: user.id, name: user.name }
     item.messages.push(message('system', `Conversación tomada por ${user.name}`))
@@ -149,10 +158,24 @@ export const handlers = [
   http.post(`${API}/conversations/:id/release`, ({ params }) => {
     const item = find(params.id)
     if (!item) return problem(404, 'La conversación no existe.')
+    if (item.status === 'closed') return problem(409, 'La conversación está cerrada.')
     item.status = 'bot'
     item.assigned_to = null
     item.messages.push(message('system', 'Conversación devuelta al asistente'))
     broadcast({ type: 'conversation.updated', conversation_id: item.id })
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.post(`${API}/conversations/:id/close`, ({ params }) => {
+    const item = find(params.id)
+    const user = sessionUser()!
+    if (!item) return problem(404, 'La conversación no existe.')
+    if (item.status !== 'closed') {
+      item.status = 'closed'
+      item.assigned_to = null
+      item.messages.push(message('system', `Conversación cerrada por ${user.name}`))
+      broadcast({ type: 'conversation.updated', conversation_id: item.id })
+    }
     return new HttpResponse(null, { status: 204 })
   }),
 

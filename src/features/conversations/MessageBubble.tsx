@@ -2,6 +2,7 @@ import { formatTime } from '@/shared/lib/dates'
 import type { Message } from './api'
 
 const DELIVERY = {
+  pending: { mark: '◷', label: 'Enviando', className: '' },
   sent: { mark: '✓', label: 'Enviado', className: '' },
   delivered: { mark: '✓✓', label: 'Entregado', className: '' },
   read: { mark: '✓✓', label: 'Leído', className: 'text-accent-text' },

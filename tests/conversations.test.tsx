@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { receiveCustomerMessage } from './mocks/handlers'
 import { renderApp } from './renderApp'
 import { server } from './setup'
@@ -65,4 +65,25 @@ it('shows customer messages in real time, as plain text', async () => {
 it('explains that a conversation does not exist', async () => {
   renderApp('/conversaciones/nope', { userId: 'u1' })
   expect(await screen.findByRole('alert')).toHaveTextContent('La conversación no existe.')
+})
+
+it('closes a conversation after confirming, and then it can no longer be taken', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const { user } = renderApp('/conversaciones/c4', { userId: 'u1' })
+  await user.click(await screen.findByRole('button', { name: 'Cerrar' }))
+  expect(confirm).toHaveBeenCalled()
+  expect(await screen.findByText(/Esta conversación está cerrada/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Tomar conversación' })).not.toBeInTheDocument()
+  expect(await within(await findLog()).findByText(/Conversación cerrada por Laura/)).toBeVisible()
+})
+
+it('shows a sent message as pending until WhatsApp takes it', async () => {
+  const { user } = renderApp('/conversaciones/c1', { userId: 'u1' })
+  expect(await screen.findByText('En vivo')).toBeVisible()
+  await user.type(await screen.findByLabelText('Respuesta'), 'Ya te confirmo{Enter}')
+  const log = await findLog()
+  expect(await within(log).findByRole('img', { name: 'Enviando' })).toBeVisible()
+  await waitFor(() =>
+    expect(within(log).queryByRole('img', { name: 'Enviando' })).not.toBeInTheDocument(),
+  )
 })
