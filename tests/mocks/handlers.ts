@@ -3,6 +3,11 @@ import type { Session } from '@/features/auth/api'
 import type { Conversation } from '@/features/conversations/api'
 import type { PanelEvent } from '@/shared/realtime/panelSocket'
 import { createConversations, message, company, users, type MockConversation } from './data'
+import {
+  createPrivatePanelHandlers,
+  createPublicPanelHandlers,
+  resetPanelMocks,
+} from './panelHandlers'
 
 // Stands in for the HttpOnly session cookie, so that a page reload keeps the session.
 const SESSION_KEY = 'mock-session-user'
@@ -12,6 +17,7 @@ let conversations = createConversations()
 
 export function resetMocks() {
   conversations = createConversations()
+  resetPanelMocks()
   sessionStorage.removeItem(SESSION_KEY)
 }
 
@@ -84,6 +90,8 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
+  ...createPublicPanelHandlers({ problem }),
+
   // Falls through to the handlers below when the request is authenticated.
   http.all(`${API}/*`, () => {
     if (!sessionUser()) return problem(401)
@@ -127,7 +135,8 @@ export const handlers = [
     const item = find(params.id)
     const user = sessionUser()!
     if (!item) return problem(404, 'La conversación no existe.')
-    if (item.assigned_to?.id !== user.id) return problem(409, 'Toma la conversación para poder escribir.')
+    if (item.assigned_to?.id !== user.id)
+      return problem(409, 'Toma la conversación para poder escribir.')
     const { content } = (await request.json()) as { content: string }
     const created = message('human', content, 0, {
       author_name: user.name,
@@ -178,6 +187,8 @@ export const handlers = [
     }
     return new HttpResponse(null, { status: 204 })
   }),
+
+  ...createPrivatePanelHandlers({ problem, sessionUser, broadcast }),
 
   panel.addEventListener('connection', ({ client }) => {
     if (sessionUser()) client.send(JSON.stringify({ type: 'ready' }))

@@ -10,10 +10,15 @@ Este es el panel web desde el que el negocio supervisa al asistente y atiende a 
 - Tomar una conversación, responder y devolverla al asistente.
 - Saber de dónde sacó el asistente cada respuesta y cuándo no encontró una.
 - Consultar la ficha de cada cliente: próxima cita, historial y consentimiento de datos.
-- Dar accesos distintos al dueño y a la recepción.
+- Ver, mover y cancelar citas, y agendar desde la conversación del cliente.
+- Configurar el negocio: servicios, horarios, reglas para agendar y preguntas frecuentes.
+- Alimentar la base de conocimiento y responder las preguntas que el asistente no supo contestar.
+- Invitar al equipo y dar accesos distintos al dueño y a la recepción.
+- Seguir el gasto de IA del mes frente al presupuesto.
+- Probar el asistente en un simulador, sin conectar un número.
 - Trabajar desde el computador o el celular.
 
-**En desarrollo:** calendario de citas, configuración del negocio, gestión del equipo, consumo de IA y un simulador de WhatsApp para demostraciones. Por ahora el panel funciona con datos de ejemplo.
+Funciona contra la API del backend o, en desarrollo, con datos de ejemplo (`VITE_API_MOCKS=true`).
 
 ## Tecnología
 

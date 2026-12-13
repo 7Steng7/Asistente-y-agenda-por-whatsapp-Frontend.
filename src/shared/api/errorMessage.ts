@@ -32,6 +32,10 @@ export function errorMessage(error: unknown): string {
   }
 }
 
+// Messages of the API's own validators, already in Spanish. The rest come from the
+// validation library in English and get a generic text.
+const OWN_MESSAGE = /^Value error, (.+)$/
+
 /**
  * Validation errors by field, keyed by the path without the `body.` prefix, for example
  * `services.0.name`. Lets a form mark the exact field the API rejected.
@@ -39,6 +43,9 @@ export function errorMessage(error: unknown): string {
 export function fieldErrors(error: unknown): Record<string, string> {
   if (!(error instanceof ApiError) || error.status !== 422) return {}
   return Object.fromEntries(
-    error.errors.map(({ field }) => [field.replace(/^body\./, ''), 'Este valor no es válido.']),
+    error.errors.map(({ field, message }) => [
+      field.replace(/^body\./, ''),
+      OWN_MESSAGE.exec(message)?.[1] ?? 'Este valor no es válido.',
+    ]),
   )
 }

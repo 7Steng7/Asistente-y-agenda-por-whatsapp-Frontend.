@@ -28,7 +28,8 @@ it('hides the owner screens from reception, also by URL', async () => {
   const { router } = renderApp('/consumo', { userId: 'u2' })
   const nav = await screen.findByRole('navigation')
   expect(within(nav).getByRole('link', { name: 'Citas' })).toBeVisible()
-  for (const name of ['Configuración', 'Equipo', 'Consumo de IA']) {
+  expect(within(nav).getByRole('link', { name: 'Configuración' })).toBeVisible()
+  for (const name of ['Equipo', 'Consumo de IA']) {
     expect(within(nav).queryByRole('link', { name })).not.toBeInTheDocument()
   }
   await waitFor(() => expect(router.state.location.pathname).toBe('/conversaciones'))

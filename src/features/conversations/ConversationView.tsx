@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { useCreateAppointment } from '@/features/appointments/queries'
+import { SlotPicker } from '@/features/appointments/SlotPicker'
 import { useSession } from '@/features/auth/authContext'
 import { formatDate } from '@/shared/lib/dates'
 import { Badge } from '@/shared/ui/Badge'
@@ -29,6 +32,8 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const takeOver = useTakeOver(conversationId)
   const release = useRelease(conversationId)
   const close = useClose(conversationId)
+  const book = useCreateAppointment()
+  const [booking, setBooking] = useState(false)
 
   const backLink = (
     <Link to="/conversaciones" className="inline-block text-sm text-accent-text lg:hidden">
@@ -78,6 +83,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 <Badge tone="neutral">Cerrada</Badge>
               ) : (
                 <>
+                  <Button variant="subtle" onClick={() => setBooking(true)}>
+                    Agendar cita
+                  </Button>
                   <Button
                     variant="subtle"
                     disabled={close.isPending}
@@ -96,7 +104,33 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
           {action.isError && <ErrorNotice error={action.error} />}
           {close.isError && <ErrorNotice error={close.error} />}
+          {book.isSuccess && !booking && (
+            <p role="status" className="text-sm text-accent-text">
+              Cita agendada. El cliente no recibe aviso automático: confírmasela por el chat.
+            </p>
+          )}
         </header>
+
+        {booking && (
+          <div className="border-b border-line p-4 lg:px-6">
+            <SlotPicker
+              title={`Agendar cita para ${contact.name ?? contact.phone}`}
+              submitLabel="Agendar"
+              pending={book.isPending}
+              error={book.error}
+              onClose={() => {
+                setBooking(false)
+                book.reset()
+              }}
+              onSubmit={({ serviceId, startsAt }) =>
+                book.mutate(
+                  { contact_id: contact.id, service_id: serviceId, starts_at: startsAt },
+                  { onSuccess: () => setBooking(false) },
+                )
+              }
+            />
+          </div>
+        )}
 
         <MessageHistory conversationId={conversationId} />
 

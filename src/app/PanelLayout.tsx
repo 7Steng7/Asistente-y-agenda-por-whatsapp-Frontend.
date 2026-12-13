@@ -2,18 +2,24 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth, useSession } from '@/features/auth/authContext'
+import { appointmentKeys } from '@/features/appointments/queries'
 import { conversationKeys, useConversationCounts } from '@/features/conversations/queries'
+import { usageKeys } from '@/features/usage/queries'
 import { connectPanelSocket, type SocketStatus } from '@/shared/realtime/panelSocket'
 import { SocketStatusContext } from '@/shared/realtime/socketStatus'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { Logo } from '@/shared/ui/Logo'
+import { SIMULATOR_ENABLED } from './features'
+import { UsageBanner } from './UsageBanner'
 
 const NAV_ITEMS = [
   { to: '/conversaciones', label: 'Conversaciones', ownerOnly: false },
   { to: '/citas', label: 'Citas', ownerOnly: false },
-  { to: '/configuracion', label: 'Configuración', ownerOnly: true },
+  { to: '/conocimiento', label: 'Base de conocimiento', ownerOnly: false },
+  { to: '/configuracion', label: 'Configuración', ownerOnly: false },
   { to: '/equipo', label: 'Equipo', ownerOnly: true },
   { to: '/consumo', label: 'Consumo de IA', ownerOnly: true },
+  ...(SIMULATOR_ENABLED ? [{ to: '/simulador', label: 'Simulador', ownerOnly: false }] : []),
 ]
 
 function usePanelSocket(): SocketStatus {
@@ -24,9 +30,23 @@ function usePanelSocket(): SocketStatus {
     () =>
       connectPanelSocket({
         onStatus: setStatus,
-        onReady: () => void queryClient.invalidateQueries({ queryKey: conversationKeys.all }),
+        // Events sent while offline were lost: everything that events keep fresh is read again.
+        onReady: () => {
+          for (const queryKey of [conversationKeys.all, appointmentKeys.all, usageKeys.all]) {
+            void queryClient.invalidateQueries({ queryKey })
+          }
+        },
         onEvent: (event) => {
-          if (!('conversation_id' in event)) return
+          if (event.type === 'appointment.updated') {
+            void queryClient.invalidateQueries({ queryKey: appointmentKeys.all })
+            // The customer profile shows the next appointment.
+            void queryClient.invalidateQueries({ queryKey: conversationKeys.all })
+            return
+          }
+          if (event.type === 'usage.warning' || event.type === 'usage.limit_reached') {
+            void queryClient.invalidateQueries({ queryKey: usageKeys.all })
+            return
+          }
           void queryClient.invalidateQueries({ queryKey: conversationKeys.lists })
           void queryClient.invalidateQueries({ queryKey: conversationKeys.counts })
           void queryClient.invalidateQueries({
@@ -96,6 +116,7 @@ export function PanelLayout() {
       </aside>
       <SocketStatusContext value={socketStatus}>
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          {user.role === 'owner' && <UsageBanner />}
           <Outlet />
         </main>
       </SocketStatusContext>
