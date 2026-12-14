@@ -77,9 +77,8 @@ export function UsagePage() {
           label="Tokens (entrada / salida)"
           value={
             <>
-              {formatTokens(current.claude_input_tokens)}
-              <span className="text-base font-normal text-muted">
-                {' '}
+              {formatTokens(current.claude_input_tokens)}{' '}
+              <span className="text-base font-normal whitespace-nowrap text-muted">
                 / {formatTokens(current.claude_output_tokens)}
               </span>
             </>

@@ -63,44 +63,52 @@ export function ConversationView({ conversationId }: { conversationId: string })
       <section aria-label="Conversación" className="flex min-w-0 flex-1 flex-col">
         <header className="space-y-2 border-b border-line bg-surface px-4 py-3 lg:px-6">
           {backLink}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <div className="min-w-0">
-              <h2 className="truncate text-lg font-semibold">{contact.name ?? contact.phone}</h2>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h2 className="truncate text-lg font-semibold">{contact.name ?? contact.phone}</h2>
+                {status === 'human' && (
+                  <Badge tone="warn">
+                    {assigned_to
+                      ? `Atendiendo: ${isMine ? 'tú' : assigned_to.name}`
+                      : 'Requiere persona'}
+                  </Badge>
+                )}
+                {status === 'closed' && <Badge tone="neutral">Cerrada</Badge>}
+              </div>
               <p className="text-xs text-muted">
                 {contact.name && `${contact.phone} · `}
                 Cliente desde {formatDate(profile.customer_since, company.timezone)}
               </p>
             </div>
-            <div className="flex items-center gap-2.5">
-              {status === 'human' && (
-                <Badge tone="warn">
-                  {assigned_to
-                    ? `Atendiendo: ${isMine ? 'tú' : assigned_to.name}`
-                    : 'Requiere persona'}
-                </Badge>
-              )}
-              {status === 'closed' ? (
-                <Badge tone="neutral">Cerrada</Badge>
-              ) : (
-                <>
-                  <Button variant="subtle" onClick={() => setBooking(true)}>
-                    Agendar cita
-                  </Button>
-                  <Button
-                    variant="subtle"
-                    disabled={close.isPending}
-                    onClick={() => {
-                      if (window.confirm('¿Cerrar esta conversación?')) close.mutate()
-                    }}
-                  >
-                    Cerrar
-                  </Button>
-                  <Button disabled={action.isPending} onClick={() => action.mutate()}>
-                    {isMine ? 'Devolver al asistente' : 'Tomar conversación'}
-                  </Button>
-                </>
-              )}
-            </div>
+            {status !== 'closed' && (
+              // Phone: the main action takes the first row, the other two share the second.
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                <Button
+                  variant="subtle"
+                  className="whitespace-nowrap"
+                  onClick={() => setBooking(true)}
+                >
+                  Agendar cita
+                </Button>
+                <Button
+                  variant="subtle"
+                  disabled={close.isPending}
+                  onClick={() => {
+                    if (window.confirm('¿Cerrar esta conversación?')) close.mutate()
+                  }}
+                >
+                  Cerrar
+                </Button>
+                <Button
+                  className="order-first col-span-2 whitespace-nowrap sm:order-none"
+                  disabled={action.isPending}
+                  onClick={() => action.mutate()}
+                >
+                  {isMine ? 'Devolver al asistente' : 'Tomar conversación'}
+                </Button>
+              </div>
+            )}
           </div>
           {action.isError && <ErrorNotice error={action.error} />}
           {close.isError && <ErrorNotice error={close.error} />}

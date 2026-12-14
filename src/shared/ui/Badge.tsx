@@ -8,7 +8,9 @@ const tones = {
 
 export function Badge({ tone, children }: { tone: keyof typeof tones; children: ReactNode }) {
   return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}>
+    <span
+      className={`inline-block rounded-full whitespace-nowrap px-2 py-0.5 text-xs font-semibold ${tones[tone]}`}
+    >
       {children}
     </span>
   )

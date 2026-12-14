@@ -124,9 +124,9 @@ export function SettingsPage() {
           </p>
         )}
 
-        <fieldset disabled={!isOwner} className="space-y-6">
+        <fieldset disabled={!isOwner} className="min-w-0 space-y-6">
           <Card title="Datos del negocio">
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
                 <TextField
                   label="Nombre"
@@ -203,7 +203,7 @@ export function SettingsPage() {
                   <li
                     key={service.id ?? `new-${index}`}
                     aria-label={service.name || 'Servicio nuevo'}
-                    className="grid gap-3 rounded-lg border border-line p-3 md:grid-cols-[2fr_1fr_1fr_auto]"
+                    className="grid grid-cols-1 gap-3 rounded-lg border border-line p-3 md:grid-cols-[2fr_1fr_1fr_auto]"
                   >
                     <div>
                       <TextField
@@ -270,7 +270,7 @@ export function SettingsPage() {
             <FieldError errors={errors} path="services" />
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card title="Horario de atención">
               <p className="mb-3 text-sm text-muted">
                 En bloques de 15 minutos. Para una pausa, usa dos bloques.
@@ -300,12 +300,12 @@ export function SettingsPage() {
                             blocks.map((item, i) => (i === index ? { ...item, ...next } : item)),
                           )
                         return (
-                          <div key={index} className="mt-2 flex items-center gap-2 pl-24">
+                          <div key={index} className="mt-2 flex items-center gap-2 sm:pl-24">
                             <input
                               type="time"
                               step={900}
                               aria-label={`${WEEKDAY_LABELS[day]}, apertura`}
-                              className={inputClass}
+                              className={`${inputClass} min-w-0`}
                               value={block.start}
                               onChange={(event) => setBlock({ start: event.target.value })}
                             />
@@ -314,7 +314,7 @@ export function SettingsPage() {
                               type="time"
                               step={900}
                               aria-label={`${WEEKDAY_LABELS[day]}, cierre`}
-                              className={inputClass}
+                              className={`${inputClass} min-w-0`}
                               value={block.end}
                               onChange={(event) => setBlock({ end: event.target.value })}
                             />
@@ -334,7 +334,7 @@ export function SettingsPage() {
                           </div>
                         )
                       })}
-                      <div className="pl-24">
+                      <div className="sm:pl-24">
                         <FieldError errors={errors} path={`opening_hours.${day}`} />
                       </div>
                     </div>

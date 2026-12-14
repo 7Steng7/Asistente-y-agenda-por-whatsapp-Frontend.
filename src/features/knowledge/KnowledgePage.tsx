@@ -105,7 +105,7 @@ export function KnowledgePage() {
         {knowledge.isSuccess && entries.length === 0 && (
           <p className="text-sm text-muted">Todavía no hay textos.</p>
         )}
-        <ul aria-label="Textos de la base" className="grid gap-3 md:grid-cols-2">
+        <ul aria-label="Textos de la base" className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {entries.map((entry) => (
             <li key={entry.id} className="space-y-1 rounded-lg border border-line p-3.5">
               <div className="flex items-start justify-between gap-3">

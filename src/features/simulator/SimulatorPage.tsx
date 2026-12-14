@@ -138,7 +138,7 @@ export function SimulatorPage() {
       />
       {chat.isError && <ErrorNotice error={chat.error} onRetry={() => void chat.refetch()} />}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr_1.2fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.4fr_1.2fr]">
         <section aria-label="Prueba esto" className="space-y-2.5">
           <h2 className="text-sm tracking-wide text-muted uppercase">Prueba esto</h2>
           {SUGGESTIONS.map((suggestion) => (

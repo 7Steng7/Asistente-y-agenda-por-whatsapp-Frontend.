@@ -52,7 +52,7 @@ export function SlotPicker({
       className="space-y-4 rounded-xl border border-accent/40 bg-surface p-5"
     >
       <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {!fixedService && (
           <SelectField
             label="Servicio"

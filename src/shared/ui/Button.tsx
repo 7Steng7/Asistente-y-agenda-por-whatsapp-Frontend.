@@ -10,11 +10,16 @@ interface ButtonProps extends ComponentProps<'button'> {
   variant?: keyof typeof variants
 }
 
-export function Button({ variant = 'primary', type = 'button', className = '', ...props }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  type = 'button',
+  className = '',
+  ...props
+}: ButtonProps) {
   return (
     <button
       type={type}
-      className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-lg px-4 py-2.5 text-center text-sm leading-5 font-semibold transition-colors disabled:opacity-60 ${variants[variant]} ${className}`}
       {...props}
     />
   )
