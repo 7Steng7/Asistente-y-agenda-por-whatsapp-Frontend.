@@ -11,7 +11,7 @@ export default defineConfig({
     { name: 'mobile', use: devices['Pixel 7'] },
   ],
   webServer: {
-    command: 'npm run dev -- --port 5183 --strictPort',
+    command: 'npm run dev -- --port 5183 --strictPort --bypass-lock',
     url: baseURL,
     env: { VITE_API_MOCKS: 'true' },
     reuseExistingServer: false,
