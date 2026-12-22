@@ -28,15 +28,16 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # Gives the path Pages serves the site under, even after a rename or with a custom domain.
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Build the demo
         run: npm run build
         env:
           VITE_DEMO: 'true'
-          # Pages serves the site under /<repository>/
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       # Pages has no rewrites: any route that is not a file falls back to the app.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
