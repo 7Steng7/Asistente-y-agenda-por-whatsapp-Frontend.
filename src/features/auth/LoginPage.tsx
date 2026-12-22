@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { ApiError } from '@/shared/api/client'
+import { DEMO, DEMO_OWNER_EMAIL, DEMO_PASSWORD, DEMO_RECEPTION_EMAIL } from '@/shared/demo'
 import { Button } from '@/shared/ui/Button'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { Logo } from '@/shared/ui/Logo'
@@ -77,6 +78,7 @@ export function LoginPage() {
               type="email"
               autoComplete="username"
               placeholder="tu@negocio.com"
+              defaultValue={DEMO ? DEMO_OWNER_EMAIL : undefined}
               required
             />
             <TextField
@@ -84,8 +86,15 @@ export function LoginPage() {
               name="password"
               type="password"
               autoComplete="current-password"
+              defaultValue={DEMO ? DEMO_PASSWORD : undefined}
               required
             />
+            {DEMO && (
+              <p className="text-sm text-muted">
+                Es una demo con datos de ejemplo: los datos de acceso ya están puestos. Para ver el
+                panel de la recepción, entra con {DEMO_RECEPTION_EMAIL}.
+              </p>
+            )}
             {badCredentials && (
               <p role="alert" className="text-sm text-danger-text">
                 El correo o la contraseña no son correctos.

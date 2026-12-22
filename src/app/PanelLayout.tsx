@@ -7,6 +7,7 @@ import { conversationKeys, useConversationCounts } from '@/features/conversation
 import { usageKeys } from '@/features/usage/queries'
 import { connectPanelSocket, type SocketStatus } from '@/shared/realtime/panelSocket'
 import { SocketStatusContext } from '@/shared/realtime/socketStatus'
+import { DemoNotice } from '@/shared/ui/DemoNotice'
 import { ErrorNotice } from '@/shared/ui/ErrorNotice'
 import { Logo } from '@/shared/ui/Logo'
 import { SIMULATOR_ENABLED } from './features'
@@ -116,6 +117,7 @@ export function PanelLayout() {
       </aside>
       <SocketStatusContext value={socketStatus}>
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+          <DemoNotice />
           {user.role === 'owner' && <UsageBanner />}
           <Outlet />
         </main>

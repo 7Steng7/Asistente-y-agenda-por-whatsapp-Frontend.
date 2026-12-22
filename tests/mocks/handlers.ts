@@ -25,7 +25,8 @@ export function startMockSession(userId: string) {
   sessionStorage.setItem(SESSION_KEY, userId)
 }
 
-const panel = ws.link('ws://*/api/v1/ws/panel')
+// ws:// in development and wss:// in a demo served over https.
+const panel = ws.link(/^wss?:\/\/[^/]+\/api\/v1\/ws\/panel$/)
 
 function broadcast(event: PanelEvent) {
   panel.broadcast(JSON.stringify(event))

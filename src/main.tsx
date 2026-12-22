@@ -6,9 +6,10 @@ import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/routes'
 import '@/app/styles.css'
 import { AuthProvider } from '@/features/auth/AuthProvider'
+import { DEMO } from '@/shared/demo'
 
-// DEV is false in builds, so the fake API is never part of the production bundle.
-if (import.meta.env.DEV && import.meta.env.VITE_API_MOCKS === 'true') {
+// DEMO is a constant of the build, so the sample data is not part of the connected version.
+if (DEMO) {
   const { startMocks } = await import('../tests/mocks/browser')
   await startMocks()
 }
