@@ -56,7 +56,7 @@ Todas las pantallas se adaptan al celular, para atender desde cualquier lugar.
 - **React 19 y TypeScript**, compilado con Vite y con estilos en Tailwind CSS 4.
 - **TanStack Query** para los datos del servidor y **WebSockets** para las actualizaciones en tiempo real, con reconexión y resincronización al volver.
 - **React Router 7** con rutas protegidas por rol.
-- **MSW** para trabajar sin backend: una API simulada con el mismo contrato que la real.
+- **MSW** para la demo sin backend: una API simulada con el mismo contrato que la real, que no entra en la versión conectada.
 
 ## Calidad y seguridad
 
@@ -78,8 +78,10 @@ npm run dev
 
 El panel queda en http://localhost:5173.
 
-- **Sin backend:** con `VITE_API_MOCKS=true` en `.env.local`, entra con `demo@atiende.app` (dueño) o `recepcion@ejemplo.com` (recepción) y cualquier contraseña.
-- **Con el backend:** pon `VITE_API_MOCKS=false` y levanta la API en el puerto 8000. Vite le pasa las peticiones de `/api`.
+La variable `VITE_DEMO` elige la versión, también al compilar con `npm run build`:
+
+- **Demo, sin backend:** `VITE_DEMO=true`. Los datos de acceso ya vienen puestos; para ver el panel de la recepción, entra con `recepcion@ejemplo.com`. Los cambios se borran al recargar la página.
+- **Con el backend:** `VITE_DEMO=false`. Levanta la API en el puerto 8000; Vite le pasa las peticiones de `/api`.
 
 | Comando | Qué hace |
 | --- | --- |
